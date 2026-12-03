@@ -21,5 +21,26 @@ export const items: Record<number, Item> = {
         precio: 200,
         categoria: "Pantallas",
         stock: 5
+    },
+    4: {
+        id: 4,
+        nombre: "Teclado gaming",
+        precio: 60,
+        categoria: "Periféricos",
+        stock: 10
+    },
+    5: {
+        id: 5,
+        nombre: "Ratón inalambrico",
+        precio: 35,
+        categoria: "Periféricos",
+        stock: 20
+    },
+    6: {
+        id: 6,
+        nombre: "Monitor Samsung",
+        precio: 250,
+        categoria: "Pantallas",
+        stock: 5
     }
 };
