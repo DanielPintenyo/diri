@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import './App.css'
 import EnrolmentForm from './components/EnrolmentForm/EnrolmentForm'
 function App() {
@@ -9,24 +9,34 @@ const handleChangeEnrolments = (updateEnrolments: number) => {
  setEnrolments(updateEnrolments);
 };
 
- const handleChangeProgram = (event: ChangeEvent<HTMLSelectElement>) => {
- setProgram(event.target.value);
+ const handleChangeProgram = (event: FormEvent<HTMLLIElement>) => {
+  const input = event.target as HTMLInputElement;
+  setProgram(input.value); 
  };
  return (
   <div className="App">
       <div className="programs">
-      <label>Selecciona el tipo de estudio:</label>
-        <select
-        className="appDropDowns"
-        onChange={handleChangeProgram}
-        value={program}
-        >
-
-          <option value="UG">Grado</option>
-          <option value="PG">Postgrado</option>
-        </select>
-        <div>Matriculaciones actuales: {enrolments}</div>
-      </div>
+        <ul className="ulEnrol">
+        <li className="parentLabels"
+  onChange={handleChangeProgram}>
+        <input
+        type="radio"
+        value="UG"
+        name="programGroup"
+        defaultChecked 
+        />
+        Grado
+        <input
+        type="radio"
+        className="radioSel"
+        value="PG"
+        name="programGroup"
+        />
+        Postgrado
+        </li>
+        <li>Matriculaciones actuales: {enrolments}</li>
+        </ul>
+        </div>
         <EnrolmentForm chosenProgram={program} onChangeEnrolments={handleChangeEnrolments} currentEnrolments={enrolments} /> 
       </div>
   )
