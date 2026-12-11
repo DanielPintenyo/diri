@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, useActionState } from 'react';
 import './EnrolmentForm.css';
 
 import type { Student } from '../../entities/Student';
@@ -11,32 +11,32 @@ interface EnrolmentFormProps {
   onStudentChanged: (student: Student) => void;
 }
 
+type Estado = {
+  error: string | null;
+};
+
 function EnrolmentForm(props: EnrolmentFormProps) {
-
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const lastNameInputRef = useRef<HTMLInputElement>(null);
 
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [welcomeMessage, setWelcomeMessage] = useState("");
-  const [btnTitle, setBtnTitle] = useState("Registrar");
+  const [welcomeMessage, setWelcomeMessage] = useState('');
+  const [btnTitle, setBtnTitle] = useState('Registrar');
   const [editingStudentID, setEditingStudentID] = useState<string>();
 
-  // Deja el formulario como al principio
-  const limpiar = () => {
-    setEditingStudentID(undefined);
-    setFirstName("");
-    setLastName("");
-    setBtnTitle("Registrar");
-    nameInputRef.current?.focus();
-  };
+  // Acción que recibe los datos del formulario
+  const registrar = async (
+    _anterior: Estado,
+    datos: FormData
+  ): Promise<Estado> => {
+    const firstName = String(datos.get('fname') ?? '').trim();
+    const lastName = String(datos.get('lname') ?? '').trim();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    // Validación del nombre
+    if (firstName.length < 3) {
+      return { error: 'El nombre debe tener al menos 3 caracteres' };
+    }
 
-    event.preventDefault();
-
-    setWelcomeMessage(`Bienvenido/a ${firstName} ${lastName}`);
-
-    // Solo cuentan las altas
+    // Solo contamos las altas, no las actualizaciones
     if (editingStudentID === undefined) {
       props.onChangeEnrolments(props.currentEnrolments + 1);
     }
@@ -48,49 +48,75 @@ function EnrolmentForm(props: EnrolmentFormProps) {
       program: props.chosenProgram
     });
 
-    limpiar();
+    setWelcomeMessage(`Bienvenido/a ${firstName} ${lastName}`);
+
+    // Preparamos el formulario para una nueva matrícula
+    setEditingStudentID(undefined);
+    setBtnTitle('Registrar');
+
+    return { error: null };
   };
 
+  // useActionState devuelve el estado, la acción y si está pendiente
+  const [estado, accion, pendiente] = useActionState(registrar, {
+    error: null
+  });
+
+  // Cuando seleccionamos un estudiante para editar, rellenamos los campos
   useEffect(() => {
-
     if (props.editingStudent) {
-
       setEditingStudentID(props.editingStudent.id);
-      setFirstName(props.editingStudent.firstName);
-      setLastName(props.editingStudent.lastName);
-      setBtnTitle("Actualizar");
+      setBtnTitle('Actualizar');
 
+      if (nameInputRef.current) {
+        nameInputRef.current.value = props.editingStudent.firstName;
+      }
+
+      if (lastNameInputRef.current) {
+        lastNameInputRef.current.value = props.editingStudent.lastName;
+      }
+
+      nameInputRef.current?.focus();
+    }
+  }, [props.editingStudent]);
+
+  // Limpia los campos y vuelve al modo de registro
+  const limpiar = () => {
+    if (nameInputRef.current) {
+      nameInputRef.current.value = '';
     }
 
-  }, [props.editingStudent]);
+    if (lastNameInputRef.current) {
+      lastNameInputRef.current.value = '';
+    }
+
+    setEditingStudentID(undefined);
+    setBtnTitle('Registrar');
+    nameInputRef.current?.focus();
+  };
 
   return (
     <div>
-
-      <form className="enrolForm" onSubmit={handleSubmit}>
-
+      <form className="enrolForm" action={accion}>
         <h1>Datos del estudiante - {props.chosenProgram}</h1>
 
         <label>Nombre:</label>
-
         <input
           type="text"
           name="fname"
-          onChange={(event) => setFirstName(event.target.value)}
           ref={nameInputRef}
-          value={firstName}
         />
 
         <label>Apellidos:</label>
-
         <input
           type="text"
           name="lname"
-          onChange={(event) => setLastName(event.target.value)}
-          value={lastName}
+          ref={lastNameInputRef}
         />
 
-        <input type="submit" value={btnTitle} />
+        <button type="submit" disabled={pendiente}>
+          {pendiente ? 'Registrando...' : btnTitle}
+        </button>
 
         <button
           type="button"
@@ -99,12 +125,14 @@ function EnrolmentForm(props: EnrolmentFormProps) {
           Cancelar
         </button>
 
+        {estado.error && (
+          <p className="message">{estado.error}</p>
+        )}
+
         <label id="studentMsg" className="message">
           {welcomeMessage}
         </label>
-
       </form>
-
     </div>
   );
 }
