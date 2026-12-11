@@ -16,6 +16,7 @@ function App() {
 
   // Nuevo estado para almacenar el estudiante
   const [student, setStudent] = useState<Student>();
+  const [editingStudent, setEditingStudent] = useState<Student>();
 
   const handleChangeEnrolments = (updateEnrolments: number) => {
     program === "UG"
@@ -82,9 +83,11 @@ function App() {
         onChangeEnrolments={handleChangeEnrolments}
         currentEnrolments={selectedEnrolments()}
         onStudentChanged={handleStudentChanged}
+        editingStudent={editingStudent}
       />
 
-      <EnrolList student={student} onStudentRemoved={handleStudentRemoved}/>
+      <EnrolList student={student} onStudentRemoved={handleStudentRemoved}
+      onStudentEditing={setEditingStudent}/>
 
     </div>
   );

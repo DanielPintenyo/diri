@@ -1,5 +1,4 @@
-
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import './EnrolmentForm.css';
 
 import type { Student } from '../../entities/Student';
@@ -7,6 +6,7 @@ import type { Student } from '../../entities/Student';
 interface EnrolmentFormProps {
   chosenProgram: string;
   currentEnrolments: number;
+  editingStudent?: Student;
   onChangeEnrolments: (updateEnrolments: number) => void;
   onStudentChanged: (student: Student) => void;
 }
@@ -18,6 +18,17 @@ function EnrolmentForm(props: EnrolmentFormProps) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [welcomeMessage, setWelcomeMessage] = useState("");
+  const [btnTitle, setBtnTitle] = useState("Registrar");
+  const [editingStudentID, setEditingStudentID] = useState<string>();
+
+  // Deja el formulario como al principio
+  const limpiar = () => {
+    setEditingStudentID(undefined);
+    setFirstName("");
+    setLastName("");
+    setBtnTitle("Registrar");
+    nameInputRef.current?.focus();
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 
@@ -25,24 +36,37 @@ function EnrolmentForm(props: EnrolmentFormProps) {
 
     setWelcomeMessage(`Bienvenido/a ${firstName} ${lastName}`);
 
-    props.onChangeEnrolments(props.currentEnrolments + 1);
+    // Solo cuentan las altas
+    if (editingStudentID === undefined) {
+      props.onChangeEnrolments(props.currentEnrolments + 1);
+    }
 
-    const student: Student = {
-      firstName: firstName,
-      lastName: lastName,
+    props.onStudentChanged({
+      id: editingStudentID,
+      firstName,
+      lastName,
       program: props.chosenProgram
-    };
+    });
 
-    // Enviamos el estudiante a App
-    props.onStudentChanged(student);
-
-    event.currentTarget.reset();
-
-    nameInputRef.current?.focus();
+    limpiar();
   };
+
+  useEffect(() => {
+
+    if (props.editingStudent) {
+
+      setEditingStudentID(props.editingStudent.id);
+      setFirstName(props.editingStudent.firstName);
+      setLastName(props.editingStudent.lastName);
+      setBtnTitle("Actualizar");
+
+    }
+
+  }, [props.editingStudent]);
 
   return (
     <div>
+
       <form className="enrolForm" onSubmit={handleSubmit}>
 
         <h1>Datos del estudiante - {props.chosenProgram}</h1>
@@ -52,8 +76,9 @@ function EnrolmentForm(props: EnrolmentFormProps) {
         <input
           type="text"
           name="fname"
-          onBlur={(event) => setFirstName(event.target.value)}
+          onChange={(event) => setFirstName(event.target.value)}
           ref={nameInputRef}
+          value={firstName}
         />
 
         <label>Apellidos:</label>
@@ -61,16 +86,25 @@ function EnrolmentForm(props: EnrolmentFormProps) {
         <input
           type="text"
           name="lname"
-          onBlur={(event) => setLastName(event.target.value)}
+          onChange={(event) => setLastName(event.target.value)}
+          value={lastName}
         />
 
-        <input type="submit" value="Registrar" />
+        <input type="submit" value={btnTitle} />
+
+        <button
+          type="button"
+          onClick={limpiar}
+        >
+          Cancelar
+        </button>
 
         <label id="studentMsg" className="message">
           {welcomeMessage}
         </label>
 
       </form>
+
     </div>
   );
 }

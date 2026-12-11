@@ -17,6 +17,7 @@ import {
 interface EnrolListProps {
   student?: Student;
   onStudentRemoved: (student: Student) => void;
+  onStudentEditing: (student: Student) => void;
 }
 
 
@@ -63,26 +64,20 @@ const handleDelete = (item: Student) => {
 }
 
 const handleEdit = (item: Student) => {
- 
+ props.onStudentEditing(item);
 }
 
   useEffect(() => {
-
     if (props.student) {
-
-      const currentID = props.student.id;
-
-      if (currentID === undefined) {
-
-        const student: Student = {
-          ...props.student,
-          id: crypto.randomUUID()
-        };
-
-        setItems(prev => [...prev, student]);
-      }
+        const editado = props.student;
+        if (editado.id === undefined) {
+            const student: Student = { ...editado, id: crypto.randomUUID() };
+            setItems(prev => [...prev, student]);
+        } else {
+            // reemplazamos el estudiante sin modificar la lista anterior
+        setItems(prev => prev.map(s => (s.id === editado.id ? editado : s)));
+        }
     }
-
   }, [props.student]);
 
   return (
