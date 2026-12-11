@@ -1,44 +1,88 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
-import './App.css'
-import EnrolmentForm from './components/EnrolmentForm/EnrolmentForm'
+
+import { useState, type ChangeEvent } from 'react';
+import './App.css';
+
+import EnrolmentForm from './components/EnrolmentForm/EnrolmentForm';
+import EnrolList from './components/EnrolmentList/EnrolmentList';
+
+import type { Student } from './entities/Student';
+
 function App() {
-const [program, setProgram] = useState("UG");
-const [enrolments, setEnrolments] = useState(0);
 
-const handleChangeEnrolments = (updateEnrolments: number) => {
- setEnrolments(updateEnrolments);
-};
+  const [program, setProgram] = useState("UG");
 
- const handleChangeProgram = (event: FormEvent<HTMLLIElement>) => {
-  const input = event.target as HTMLInputElement;
-  setProgram(input.value); 
- };
- return (
-  <div className="App">
+  const [ugEnrolments, setUGEnrolments] = useState(0);
+  const [pgEnrolments, setPGEnrolments] = useState(0);
+
+  // Nuevo estado para almacenar el estudiante
+  const [student, setStudent] = useState<Student>();
+
+  const handleChangeEnrolments = (updateEnrolments: number) => {
+    program === "UG"
+      ? setUGEnrolments(updateEnrolments)
+      : setPGEnrolments(updateEnrolments);
+  };
+
+  const handleChangeProgram = (event: ChangeEvent<HTMLInputElement>) => {
+    setProgram(event.target.value);
+  };
+
+  // Recibimos el estudiante desde EnrolmentForm
+  const handleStudentChanged = (student: Student) => {
+    setStudent(student);
+  };
+
+  const selectedEnrolments = (): number => {
+    return program === "UG" ? ugEnrolments : pgEnrolments;
+  };
+
+  return (
+    <div className="App">
+
       <div className="programs">
         <ul className="ulEnrol">
-        <li className="parentLabels"
-  onChange={handleChangeProgram}>
-        <input
-        type="radio"
-        value="UG"
-        name="programGroup"
-        defaultChecked 
-        />
-        Grado
-        <input
-        type="radio"
-        className="radioSel"
-        value="PG"
-        name="programGroup"
-        />
-        Postgrado
-        </li>
-        <li>Matriculaciones actuales: {enrolments}</li>
+
+          <li className="parentLabels">
+
+            <input
+              type="radio"
+              value="UG"
+              name="programGroup"
+              checked={program === "UG"}
+              onChange={handleChangeProgram}
+            />
+            Grado
+
+            <input
+              type="radio"
+              className="radioSel"
+              value="PG"
+              name="programGroup"
+              checked={program === "PG"}
+              onChange={handleChangeProgram}
+            />
+            Postgrado
+
+          </li>
+
+          <li>
+            Matriculaciones actuales ({program}): {selectedEnrolments()}
+          </li>
+
         </ul>
-        </div>
-        <EnrolmentForm chosenProgram={program} onChangeEnrolments={handleChangeEnrolments} currentEnrolments={enrolments} /> 
       </div>
-  )
+
+      <EnrolmentForm
+        chosenProgram={program}
+        onChangeEnrolments={handleChangeEnrolments}
+        currentEnrolments={selectedEnrolments()}
+        onStudentChanged={handleStudentChanged}
+      />
+
+      <EnrolList student={student} />
+
+    </div>
+  );
 }
-export default App
+
+export default App;
