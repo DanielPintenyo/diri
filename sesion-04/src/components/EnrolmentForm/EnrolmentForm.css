@@ -1,0 +1,75 @@
+.enrolForm {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  margin: 0 auto 35px;
+}
+
+.enrolForm h1 {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0 0 15px;
+  color: #222;
+}
+
+.enrolForm label:not(#studentMsg) {
+  display: block;
+  font-size: 14px;
+  margin: 10px 0 7px;
+}
+
+.enrolForm input[type="text"] {
+  width: 100%;
+  height: 29px;
+  padding: 5px 9px;
+  border: 1px solid #d5d5d5;
+  border-radius: 4px;
+  background-color: white;
+  font-size: 14px;
+  outline: none;
+}
+
+.enrolForm input[type="text"]:focus {
+  border-color: #438f9b;
+  box-shadow: 0 0 3px rgba(67, 143, 155, 0.4);
+}
+
+.enrolForm button {
+  margin-top: 10px;
+  margin-right: 5px;
+  padding: 7px 15px;
+  border: none;
+  border-radius: 4px;
+  background-color: #438f9b;
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.enrolForm button:hover {
+  background-color: #347985;
+}
+
+.enrolForm button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.enrolForm #studentMsg {
+  display: inline-block;
+  margin-left: 0;
+  color: green;
+  font-weight: bold;
+  font-style: italic;
+  font-size: 14px;
+}
+
+.enrolForm .message {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.enrolForm p.message {
+  color: #c62828;
+}
