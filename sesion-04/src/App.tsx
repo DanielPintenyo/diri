@@ -32,6 +32,11 @@ function App() {
     setStudent(student);
   };
 
+  const handleStudentRemoved = (student: Student): void => {
+    student.program === "UG" ? setUGEnrolments(ugEnrolments - 1) :
+    setPGEnrolments(pgEnrolments - 1);
+  };
+
   const selectedEnrolments = (): number => {
     return program === "UG" ? ugEnrolments : pgEnrolments;
   };
@@ -79,7 +84,7 @@ function App() {
         onStudentChanged={handleStudentChanged}
       />
 
-      <EnrolList student={student} />
+      <EnrolList student={student} onStudentRemoved={handleStudentRemoved}/>
 
     </div>
   );

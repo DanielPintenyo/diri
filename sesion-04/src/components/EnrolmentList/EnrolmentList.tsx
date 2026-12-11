@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import { MdEdit, MdDelete } from "react-icons/md"; 
 import type { Student } from "../../entities/Student";
 import "./EnrolmentList.css";
 
@@ -16,9 +16,16 @@ import {
 
 interface EnrolListProps {
   student?: Student;
+  onStudentRemoved: (student: Student) => void;
 }
 
-const columns: TableColumnDefinition<Student>[] = [
+
+
+function EnrolList(props: EnrolListProps) {
+
+  const [items, setItems] = useState<Student[]>([]);
+
+  const columns: TableColumnDefinition<Student>[] = [
 
   createTableColumn<Student>({
     columnId: "firstName",
@@ -38,11 +45,26 @@ const columns: TableColumnDefinition<Student>[] = [
     renderCell: (item) => item.program,
   }),
 
+  createTableColumn<Student>({
+        columnId: "actions",
+        renderHeaderCell: () => "Acciones",
+        renderCell: (item) => (
+        <div>
+        <MdEdit style={{ cursor: 'pointer', marginRight: '10px' }} onClick={() => handleEdit(item)} />
+        <MdDelete style={{ cursor: 'pointer' }} onClick={() => handleDelete(item)} />
+        </div>
+        ),
+    }), 
 ];
 
-function EnrolList(props: EnrolListProps) {
+const handleDelete = (item: Student) => {
+ setItems(prev => prev.filter(i => i.id !== item.id));
+ props.onStudentRemoved(item);
+}
 
-  const [items, setItems] = useState<Student[]>([]);
+const handleEdit = (item: Student) => {
+ 
+}
 
   useEffect(() => {
 
