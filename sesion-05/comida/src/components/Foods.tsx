@@ -15,7 +15,7 @@ function Foods(props: FoodsProps) {
                     <li key={item.id} className="liFoods">
                         <img
                             className="foodImg"
-                            src={`/images/${item.image}`}
+                            src={`images/${item.image}`}
                             alt={item.name}
                         />
 
